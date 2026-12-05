@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "name": "dua",
+      "surname": "spahiu",
+      "age": 19,
+      "username": "dua",
+      "password": "123445",
+      "email": "dua@gmail.com"
+    },
+    {
+    "name": "dua",
+    "surname": "spahiu",
+    "age": 19,
+    "username": "dua",
+    "password": "123445",
+    "email": "dua@gmail.com"
+  },
+  {
+    "name": "dua",
+    "surname": "spahiu",
+    "age": 19,
+    "username": "dua",
+    "password": "123445",
+    "email": "dua@gmail.com"
+  },
+  {
+    "name": "dua",
+    "surname": "spahiu",
+    "age": 19,
+    "username": "dua",
+    "password": "123445",
+    "email": "dua@gmail.com"
+  }
+]
+}
