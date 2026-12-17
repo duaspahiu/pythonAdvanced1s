@@ -20,16 +20,13 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).resolve().parent
 
-csv_files = list(
-    BASE_DIR.glob("bestsellers_wth_categories_2022_03_27*")
-)
+CSV_FILE = BASE_DIR / "bestsellers_with_categories_2022_03_27.csv"
 
-if not csv_files:
+if not CSV_FILE.exists():
     st.error("CSV file not found!")
+    st.write("Expected file:", str(CSV_FILE))
     st.write("Files found:", [f.name for f in BASE_DIR.iterdir()])
     st.stop()
-
-CSV_FILE = csv_files[0]
 
 try:
     books_df = pd.read_csv(CSV_FILE)
@@ -53,10 +50,22 @@ required_columns = [
     "Genre"
 ]
 
-if not all(column in books_df.columns for column in required_columns):
-    st.error("Some required columns are missing!")
+missing_columns = [
+    column for column in required_columns
+    if column not in books_df.columns
+]
+
+if missing_columns:
+    st.error(f"Missing columns: {missing_columns}")
     st.write("Available columns:", books_df.columns.tolist())
     st.stop()
+
+# Convert columns to numeric values
+for column in ["User Rating", "Reviews", "Price", "Year"]:
+    books_df[column] = pd.to_numeric(
+        books_df[column],
+        errors="coerce"
+    )
 
 # ---------------------------------
 # TITLE
@@ -75,7 +84,7 @@ st.caption(f"Connected file: {CSV_FILE.name}")
 # ADD NEW BOOK
 # ---------------------------------
 
-st.sidebar.header("Add New Book Data")
+st.sidebar.header("➕ Add New Book Data")
 
 with st.sidebar.form("book_form"):
 
@@ -104,10 +113,16 @@ with st.sidebar.form("book_form"):
         "Year",
         min_value=2009,
         max_value=2022,
+        value=2022,
         step=1
     )
 
-    genres = sorted(books_df["Genre"].dropna().unique())
+    genres = sorted(
+        books_df["Genre"].dropna().unique().tolist()
+    )
+
+    if not genres:
+        genres = ["Fiction", "Non Fiction"]
 
     new_genre = st.selectbox(
         "Genre",
@@ -127,8 +142,8 @@ with st.sidebar.form("book_form"):
         else:
 
             new_data = {
-                "Name": new_name,
-                "Author": new_author,
+                "Name": new_name.strip(),
+                "Author": new_author.strip(),
                 "User Rating": new_user_rating,
                 "Reviews": new_reviews,
                 "Price": new_price,
@@ -141,42 +156,52 @@ with st.sidebar.form("book_form"):
                 ignore_index=True
             )
 
-            books_df.to_csv(
-                CSV_FILE,
-                index=False
-            )
+            try:
+                books_df.to_csv(
+                    CSV_FILE,
+                    index=False
+                )
 
-            st.sidebar.success(
-                "New book added successfully!"
-            )
+                st.sidebar.success(
+                    "New book added successfully!"
+                )
 
-            st.rerun()
+                st.rerun()
+
+            except Exception as error:
+                st.sidebar.error(f"Save error: {error}")
 
 # ---------------------------------
 # FILTER OPTIONS
 # ---------------------------------
 
-st.sidebar.header("Filter Options")
+st.sidebar.header("🔎 Filter Options")
 
-authors = sorted(books_df["Author"].dropna().unique())
+authors = sorted(
+    books_df["Author"].dropna().unique().tolist()
+)
 
-years = sorted(books_df["Year"].dropna().unique())
+years = sorted(
+    books_df["Year"].dropna().astype(int).unique().tolist()
+)
 
-genres = sorted(books_df["Genre"].dropna().unique())
+genres = sorted(
+    books_df["Genre"].dropna().unique().tolist()
+)
 
 selected_author = st.sidebar.selectbox(
     "Select Author",
-    ["All"] + list(authors)
+    ["All"] + authors
 )
 
 selected_year = st.sidebar.selectbox(
     "Select Year",
-    ["All"] + list(years)
+    ["All"] + years
 )
 
 selected_genre = st.sidebar.selectbox(
     "Select Genre",
-    ["All"] + list(genres)
+    ["All"] + genres
 )
 
 # ---------------------------------
@@ -186,19 +211,16 @@ selected_genre = st.sidebar.selectbox(
 filtered_books_df = books_df.copy()
 
 if selected_author != "All":
-
     filtered_books_df = filtered_books_df[
         filtered_books_df["Author"] == selected_author
     ]
 
 if selected_year != "All":
-
     filtered_books_df = filtered_books_df[
         filtered_books_df["Year"] == selected_year
     ]
 
 if selected_genre != "All":
-
     filtered_books_df = filtered_books_df[
         filtered_books_df["Genre"] == selected_genre
     ]
@@ -245,34 +267,39 @@ col4.metric(
 
 st.subheader("📈 Books Analysis")
 
-chart1, chart2 = st.columns(2)
+if not filtered_books_df.empty:
 
-with chart1:
+    chart1, chart2 = st.columns(2)
 
-    genre_chart = px.pie(
-        filtered_books_df,
-        names="Genre",
-        title="Books by Genre"
-    )
+    with chart1:
 
-    st.plotly_chart(
-        genre_chart,
-        use_container_width=True
-    )
+        genre_chart = px.pie(
+            filtered_books_df,
+            names="Genre",
+            title="Books by Genre"
+        )
 
-with chart2:
+        st.plotly_chart(
+            genre_chart,
+            use_container_width=True
+        )
 
-    year_chart = px.histogram(
-        filtered_books_df,
-        x="Year",
-        color="Genre",
-        title="Books by Year"
-    )
+    with chart2:
 
-    st.plotly_chart(
-        year_chart,
-        use_container_width=True
-    )
+        year_chart = px.histogram(
+            filtered_books_df,
+            x="Year",
+            color="Genre",
+            title="Books by Year"
+        )
+
+        st.plotly_chart(
+            year_chart,
+            use_container_width=True
+        )
+
+else:
+    st.warning("No books found with the selected filters.")
 
 # ---------------------------------
 # BOOKS DATABASE
@@ -282,18 +309,21 @@ st.subheader("📖 Books Database")
 
 st.dataframe(
     filtered_books_df,
-    use_container_width=True
+    use_container_width=True,
+    hide_index=True
 )
 
 # ---------------------------------
 # DOWNLOAD CSV
 # ---------------------------------
 
+csv_download = filtered_books_df.to_csv(
+    index=False
+).encode("utf-8")
+
 st.download_button(
-    label="Download Books CSV",
-    data=filtered_books_df.to_csv(
-        index=False
-    ).encode("utf-8"),
+    label="⬇️ Download Books CSV",
+    data=csv_download,
     file_name="books_data.csv",
     mime="text/csv"
 )
@@ -302,4 +332,8 @@ st.download_button(
 # FOOTER
 # ---------------------------------
 
+st.divider()
+
 st.success("Books Dashboard loaded successfully!")
+
+st.caption("Created with Python, Streamlit, Pandas and Plotly.")
