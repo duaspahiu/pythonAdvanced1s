@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-app = fastapi()
+app = FastAPI()
 
 
 @app.get("/")
@@ -20,6 +20,6 @@ def upadte_item(item_id:int,name:str,price:float):
 def create_item(name:str,price:float):
     return {"titem_name":name,"item_price":price}
 
-@app.delete("/items/{items_id}")
-def delete_item(item_id:int):
-    return {"message:f"Item{item_id} delete"}
+@app.delete("/items/{item_id}")
+def delete_item(item_id: int):
+    return {"message": f"Item {item_id} deleted"}
