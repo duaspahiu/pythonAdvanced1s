@@ -1,77 +1,33 @@
-
 import streamlit as st
 
-# Page Configuration
-st.set_page_config(
-    page_title="Streamlit Interactive App",
-    page_icon="💻",
-    layout="centered"
-)
+if st.button("click me"):
+    st.write("buttoni eshte klikuar")
 
-st.title("💻 Streamlit Interactive Widgets")
 
-st.write("Learn how to use Streamlit components.")
+if st.checkbox("check me to show some text"):
+    st.write("you're seeing this text bescause you checked the checkbox")
 
-# 1. Button
-st.subheader("1. Button")
 
-if st.button("Click Me"):
-    st.write("The button has been clicked!")
 
-# 2. Checkbox
-st.subheader("2. Checkbox")
+user_input = st.text_input("enter some text")
 
-if st.checkbox("Check me to show some text"):
-    st.write("You're seeing this text because you checked the checkbox!")
+st.write("you enterd:", user_input)
 
-# 3. Text Input
-st.subheader("3. Text Input")
 
-user_input = st.text_input("Enter some text")
+age = st.number_input("enter age",min_value=0,max_value=100)
 
-st.write("You entered:", user_input)
+st.write(f"you age is {age}")
 
-# 4. Number Input
-st.subheader("4. Number Input")
+message3= st.text_area("enter a message")
 
-age = st.number_input(
-    "Enter your age",
-    min_value=0,
-    max_value=100,
-    value=18
-)
+st.write("you have enterd", message3)
 
-st.write(f"Your age is {age}")
+choice = st.radio("pick one",["ai","python adv","code 1"])
 
-# 5. Text Area
-st.subheader("5. Text Area")
-
-message = st.text_area("Enter a message")
-
-st.write("You entered:", message)
-
-# 6. Radio Button
-st.subheader("6. Radio Button")
-
-choice = st.radio(
-    "Pick one:",
-    ["AI", "Python Advanced", "Code 1"]
-)
-
-st.write("Your choice is:", choice)
-
-# 7. Success Button
-st.subheader("7. Success Message")
-
-if st.button("Success"):
-    st.success("Operation was successful!")
-
-# 8. Error Handling
-st.subheader("Error Handling")
+if st.button("success"):
+    st.success("operatin was succesful")
 
 try:
-    result = 1 / 0
-    st.write("Result:", result)
-
-except ZeroDivisionError:
-    st.error("You cannot divide by zero!")
+    1/0
+except Exception as e:
+    st.exception(e)
